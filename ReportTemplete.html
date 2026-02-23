@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>集团鞋品牌经营数据分析报告 (2602财年)</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 ECharts -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    <!-- 引入 FontAwesome 图标 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- 引入 Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans SC"', 'sans-serif'],
+                    },
+                    colors: {
+                        belle: {
+                            50: '#fff1f2',
+                            100: '#ffe4e6',
+                            500: '#f43f5e',
+                            600: '#e11d48',
+                            700: '#be123c',
+                            900: '#881337',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+        }
+        /* 自定义滚动条 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .glass-header {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+    <!-- 顶部导航 -->
+    <header class="glass-header fixed top-0 w-full z-50 border-b border-slate-200 shadow-sm transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="bg-belle-600 text-white p-2 rounded-lg">
+                    <i class="fa-solid fa-shoe-prints"></i>
+                </div>
+                <span class="font-bold text-xl tracking-tight text-slate-900">BELLE GROUP <span class="font-normal text-slate-500">| 数据洞察中心</span></span>
+            </div>
+            <div class="text-sm font-medium text-slate-500">
+                <i class="fa-regular fa-clock mr-1"></i> 数据截至: 2026-02-22
+            </div>
+        </div>
+    </header>
+
+    <main class="pt-24 pb-20">
+        <!-- Hero Section & 执行摘要 -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden relative">
+                <div class="absolute top-0 right-0 w-1/2 h-full opacity-10 pointer-events-none" style="background-image: radial-gradient(circle at top right, #e11d48, transparent 70%);"></div>
+                <div class="p-10 lg:p-14 md:w-3/4 relative z-10">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-belle-50 text-belle-600 text-sm font-bold mb-6">
+                        <i class="fa-solid fa-bolt"></i> 2602财年报告
+                    </div>
+                    <h1 class="text-4xl md:text-5xl font-black text-slate-900 leading-tight mb-4">
+                        集团鞋品牌经营<br><span class="text-transparent bg-clip-text bg-gradient-to-r from-belle-600 to-rose-400">数据深度分析报告</span>
+                    </h1>
+                    <p class="text-xl text-slate-500 font-medium mb-8">核心品牌对标：OGR / SKAP / Bata / 美丽宝</p>
+                    
+                    <div class="bg-slate-50 border-l-4 border-belle-600 p-6 rounded-r-xl">
+                        <h3 class="font-bold text-slate-900 text-lg mb-2">报告执行摘要</h3>
+                        <p class="text-slate-600 leading-relaxed">
+                            本报告全方位剖析四大核心品牌在 2602 财年的经营表现。通过精准对比 <strong class="text-slate-800">目标达成率、销售额同比及毛利率</strong> 等多维度核心指标，系统锁定各品牌业务优劣势，旨在发现经营痛点并挖掘业绩增长潜力。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 核心经营指标概览 (数据表) -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+            <div class="flex items-center gap-3 mb-6">
+                <h2 class="text-2xl font-bold text-slate-900">核心经营指标对标概览</h2>
+                <div class="h-px bg-slate-200 flex-grow ml-4"></div>
+            </div>
+            
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-sm tracking-wide text-slate-500 uppercase">
+                                <th class="py-4 px-6 font-bold">品牌 / 维度</th>
+                                <th class="py-4 px-6 font-bold text-right">达成率 (%)</th>
+                                <th class="py-4 px-6 font-bold text-right">销售额同比 (%)</th>
+                                <th class="py-4 px-6 font-bold text-right">毛利率 (%)</th>
+                                <th class="py-4 px-6 font-bold text-right">最终销额 (万元)</th>
+                                <th class="py-4 px-6 font-bold text-right">最终均价 (元)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            <!-- 大盘 -->
+                            <tr class="hover:bg-slate-50 transition-colors">
+                                <td class="py-4 px-6 font-bold text-slate-900 flex items-center gap-2">
+                                    <div class="w-2 h-2 rounded-full bg-slate-400"></div>
+                                    集团整体 <span class="text-xs font-normal text-slate-400">(含HP不含OGR)</span>
+                                </td>
+                                <td class="py-4 px-6 text-right font-semibold text-slate-700">93.92%</td>
+                                <td class="py-4 px-6 text-right font-semibold text-slate-700">19.63%</td>
+                                <td class="py-4 px-6 text-right font-semibold text-slate-700">55.39%</td>
+                                <td class="py-4 px-6 text-right text-slate-600">23,291.1</td>
+                                <td class="py-4 px-6 text-right text-slate-600">333.86</td>
+                            </tr>
+                            <!-- OGR -->
+                            <tr class="hover:bg-slate-50 transition-colors">
+                                <td class="py-4 px-6 font-bold text-slate-900 flex items-center gap-2">
+                                    <div class="w-2 h-2 rounded-full bg-belle-500"></div> OGR
+                                </td>
+                                <td class="py-4 px-6 text-right font-bold text-red-500">61.81%</td>
+                                <td class="py-4 px-6 text-right font-semibold text-slate-700">10.06%</td>
+                                <td class="py-4 px-6 text-right font-bold text-green-600">62.57%</td>
+                                <td class="py-4 px-6 text-right text-slate-600">873.3</td>
+                                <td class="py-4 px-6 text-right font-bold text-belle-600">698.33</td>
+                            </tr>
+                            <!-- Bata -->
+                            <tr class="hover:bg-slate-50 transition-colors">
+                                <td class="py-4 px-6 font-bold text-slate-900 flex items-center gap-2">
+                                    <div class="w-2 h-2 rounded-full bg-blue-500"></div> Bata (拔佳)
+                                </td>
+                                <td class="py-4 px-6 text-right font-semibold text-slate-700">81.55%</td>
+                                <td class="py-4 px-6 text-right font-semibold text-slate-700">18.97%</td>
+                                <td class="py-4 px-6 text-right font-bold text-red-500">49.28%</td>
+                                <td class="py-4 px-6 text-right text-slate-600">760.9</td>
+                                <td class="py-4 px-6 text-right text-slate-600">326.23</td>
+                            </tr>
+                            <!-- SKAP -->
+                            <tr class="hover:bg-slate-50 transition-colors">
+                                <td class="py-4 px-6 font-bold text-slate-900 flex items-center gap-2">
+                                    <div class="w-2 h-2 rounded-full bg-orange-400"></div> SKAP (圣伽步)
+                                </td>
+                                <td class="py-4 px-6 text-right font-bold text-red-500">53.24%</td>
+                                <td class="py-4 px-6 text-right font-bold text-red-500">5.24%</td>
+                                <td class="py-4 px-6 text-right font-bold text-red-500">47.78%</td>
+                                <td class="py-4 px-6 text-right text-slate-600">171.4</td>
+                                <td class="py-4 px-6 text-right text-slate-600">495.42</td>
+                            </tr>
+                            <!-- 美丽宝 -->
+                            <tr class="hover:bg-slate-50 transition-colors">
+                                <td class="py-4 px-6 font-bold text-slate-900 flex items-center gap-2">
+                                    <div class="w-2 h-2 rounded-full bg-purple-500"></div> 美丽宝 (Mirabell)
+                                </td>
+                                <td class="py-4 px-6 text-right font-bold text-red-500">29.66%</td>
+                                <td class="py-4 px-6 text-right font-bold text-green-600">79.45%</td>
+                                <td class="py-4 px-6 text-right font-bold text-green-600">67.02%</td>
+                                <td class="py-4 px-6 text-right text-slate-600">30.5</td>
+                                <td class="py-4 px-6 text-right font-bold text-belle-600">614.27</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 交互式图表区 -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- 图表 1 -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col">
+                    <h3 class="font-bold text-xl text-slate-900 mb-2">目标达成率对标</h3>
+                    <p class="text-sm text-slate-500 mb-6">四个品牌均未达到集团 93.92% 的平均水平</p>
+                    <div id="achieveChart" class="w-full h-80 flex-grow"></div>
+                    <div class="mt-4 p-4 bg-red-50 rounded-lg border border-red-100 text-sm text-red-800">
+                        <i class="fa-solid fa-circle-exclamation mr-1"></i> <strong>洞察：</strong> Bata 表现相对稳健，而美丽宝达成率不足 30%，存在巨大的业绩缺口。
+                    </div>
+                </div>
+
+                <!-- 图表 2 -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col">
+                    <h3 class="font-bold text-xl text-slate-900 mb-2">销售额同比增速</h3>
+                    <p class="text-sm text-slate-500 mb-6">美丽宝展现超预期爆发式增长，领跑全盘</p>
+                    <div id="yoyChart" class="w-full h-80 flex-grow"></div>
+                    <div class="mt-4 p-4 bg-emerald-50 rounded-lg border border-emerald-100 text-sm text-emerald-800">
+                        <i class="fa-solid fa-lightbulb mr-1"></i> <strong>洞察：</strong> 美丽宝远超均值；而中高端定位的 OGR 与 SKAP 增速大幅落后于大盘，呈现增长乏力。
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 毛利率洞察 (高亮数字) -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+            <h2 class="text-2xl font-bold text-slate-900 mb-6">毛利率梯队与盈利能力洞察</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- 高毛利阵营 -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-8 flex items-start gap-6 hover:-translate-y-1 transition-transform duration-300">
+                    <div class="flex-shrink-0">
+                        <div class="text-5xl font-black text-green-500 leading-none">67.0%</div>
+                        <div class="text-sm font-bold text-slate-400 mt-2 uppercase tracking-wider">美丽宝 最高毛利</div>
+                    </div>
+                    <div>
+                        <h4 class="text-lg font-bold text-slate-800 mb-2">高溢价品牌梯队</h4>
+                        <p class="text-slate-600">美丽宝和 OGR（62.57%）的毛利率显著高于集团均值，属于典型的高溢价品牌，盈利护城河深厚，产品具备极强定价权。</p>
+                    </div>
+                </div>
+
+                <!-- 低毛利阵营 -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-8 flex items-start gap-6 hover:-translate-y-1 transition-transform duration-300">
+                    <div class="flex-shrink-0">
+                        <div class="text-5xl font-black text-slate-800 leading-none">55.4%</div>
+                        <div class="text-sm font-bold text-slate-400 mt-2 uppercase tracking-wider">集团整体 均值</div>
+                    </div>
+                    <div>
+                        <h4 class="text-lg font-bold text-slate-800 mb-2">成本承压梯队</h4>
+                        <p class="text-slate-600">Bata（49.28%）和 SKAP（47.78%）的毛利率低于集团大盘平均水平，整体盈利能力相对较弱，日常经营面临较高的成本考验。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 优劣势总结与图文混排 -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-5">
+                    <!-- 图片区域 -->
+                    <div class="lg:col-span-2 relative h-64 lg:h-auto bg-slate-100">
+                        <!-- 使用真实感的高级鞋履零售场景占位图 -->
+                        <img src="https://images.unsplash.com/photo-1549298916-b41d501d3772?q=80&w=2012&auto=format&fit=crop" alt="高级鞋履零售店" class="absolute inset-0 w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-r from-transparent to-white opacity-50 lg:opacity-100"></div>
+                    </div>
+                    <!-- 文本区域 -->
+                    <div class="lg:col-span-3 p-8 lg:p-12">
+                        <h2 class="text-2xl font-bold text-slate-900 mb-6">核心品牌经营优劣势总结</h2>
+                        <ul class="space-y-6">
+                            <li class="flex items-start">
+                                <div class="flex-shrink-0 w-8 h-8 rounded-full bg-belle-100 text-belle-600 flex items-center justify-center font-bold mt-1">O</div>
+                                <div class="ml-4">
+                                    <h4 class="text-lg font-bold text-slate-800">OGR 品牌</h4>
+                                    <p class="text-slate-600 mt-1">高毛利 (62.6%) 带来强溢价能力，且均价近700元处于绝对高位。但面临达成率偏低且增速放缓的瓶颈。</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <div class="flex-shrink-0 w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold mt-1">B</div>
+                                <div class="ml-4">
+                                    <h4 class="text-lg font-bold text-slate-800">Bata (拔佳)</h4>
+                                    <p class="text-slate-600 mt-1">表现最稳健，销额体量位居前列，销售增速紧跟集团大盘步伐。但毛利率偏低亟需结构性改善。</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <div class="flex-shrink-0 w-8 h-8 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center font-bold mt-1">S</div>
+                                <div class="ml-4">
+                                    <h4 class="text-lg font-bold text-slate-800">SKAP (圣伽步)</h4>
+                                    <p class="text-slate-600 mt-1">具备显著的中高端均价定位优势。但面临全面落后压力：达成率、增速、毛利率均低于均值。</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <div class="flex-shrink-0 w-8 h-8 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center font-bold mt-1">M</div>
+                                <div class="ml-4">
+                                    <h4 class="text-lg font-bold text-slate-800">美丽宝 (Mirabell)</h4>
+                                    <p class="text-slate-600 mt-1">拥有爆发式增速 (近80%) 及最高毛利水平 (67%)。但达成率不足30%，目标基线偏离严重。</p>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 战略破局建议 -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-2xl font-bold text-slate-900 mb-6 text-center">经营结论与战略破局建议</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- 卡片 1 -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6 border-t-4 border-t-purple-500 hover:shadow-md transition-shadow">
+                    <div class="text-3xl text-purple-500 mb-4"><i class="fa-solid fa-bullseye"></i></div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-3">美丽宝: 目标重塑</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">尽管增长强劲且毛利极高，但达成率极低，说明预算设定存在严重脱节。建议重新评估市场潜力并科学调整目标基线。</p>
+                </div>
+                <!-- 卡片 2 -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6 border-t-4 border-t-belle-500 hover:shadow-md transition-shadow">
+                    <div class="text-3xl text-belle-500 mb-4"><i class="fa-solid fa-rocket"></i></div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-3">OGR: 营销扩张</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">高毛利优势显著但销售规模受限。应充分利用高溢价带来的利润空间，加大前端营销投入以提升全渠道业绩规模。</p>
+                </div>
+                <!-- 卡片 3 -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6 border-t-4 border-t-orange-500 hover:shadow-md transition-shadow">
+                    <div class="text-3xl text-orange-500 mb-4"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-3">SKAP: 深度挖潜</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">目前处于多重指标全面落后的高压状态。需要紧急且深入地分析其核心竞争力与渠道布局效率，寻找业务突破点。</p>
+                </div>
+                <!-- 卡片 4 -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6 border-t-4 border-t-blue-500 hover:shadow-md transition-shadow">
+                    <div class="text-3xl text-blue-500 mb-4"><i class="fa-solid fa-shield-halved"></i></div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-3">Bata: 结构优化</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">作为大盘稳健基石，未来可尝试通过引进具有高品牌溢价的尖刀产品或提升高毛利核心款的占比，逐步优化盈利结构。</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-slate-900 text-slate-400 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 class="text-2xl font-bold text-white mb-4 tracking-widest">持续监测与战略执行</h2>
+            <p class="text-lg text-slate-500 mb-8">数据驱动决策，敏捷响应市场</p>
+            <div class="border-t border-slate-800 pt-8 text-sm">
+                &copy; 2026 BELLE GROUP. 数据分析中心 | 机密报告，请勿外传。
+            </div>
+        </div>
+    </footer>
+
+    <!-- ECharts 图表初始化脚本 -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            
+            // 通用颜色配置
+            const brandColors = {
+                '集团整体': '#94a3b8',
+                '美丽宝': '#a855f7',
+                'Bata': '#3b82f6',
+                'OGR': '#f43f5e',
+                'SKAP': '#f97316'
+            };
+
+            // 1. 初始化达成率图表 (Achieve Rate)
+            const achieveChart = echarts.init(document.getElementById('achieveChart'));
+            const achieveData = [
+                { value: 93.92, name: '集团整体', itemStyle: { color: brandColors['集团整体'] } },
+                { value: 81.55, name: 'Bata', itemStyle: { color: brandColors['Bata'] } },
+                { value: 61.81, name: 'OGR', itemStyle: { color: brandColors['OGR'] } },
+                { value: 53.24, name: 'SKAP', itemStyle: { color: brandColors['SKAP'] } },
+                { value: 29.66, name: '美丽宝', itemStyle: { color: brandColors['美丽宝'] } }
+            ];
+            
+            achieveChart.setOption({
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: { type: 'shadow' },
+                    formatter: '{b}: {c}%'
+                },
+                grid: { left: '3%', right: '8%', bottom: '3%', top: '5%', containLabel: true },
+                xAxis: { type: 'value', axisLabel: { formatter: '{value}%' }, splitLine: { lineStyle: { type: 'dashed' } } },
+                yAxis: { type: 'category', data: achieveData.map(item => item.name).reverse(), axisLabel: { fontWeight: 'bold' } },
+                series: [
+                    {
+                        type: 'bar',
+                        data: achieveData.reverse(),
+                        label: { show: true, position: 'right', formatter: '{c}%', fontWeight: 'bold' },
+                        barWidth: '50%',
+                        itemStyle: { borderRadius: [0, 4, 4, 0] }
+                    }
+                ]
+            });
+
+            // 2. 初始化同比增速图表 (YoY Growth)
+            const yoyChart = echarts.init(document.getElementById('yoyChart'));
+            const yoyData = [
+                { value: 79.45, name: '美丽宝', itemStyle: { color: brandColors['美丽宝'] } },
+                { value: 19.63, name: '集团整体', itemStyle: { color: brandColors['集团整体'] } },
+                { value: 18.97, name: 'Bata', itemStyle: { color: brandColors['Bata'] } },
+                { value: 10.06, name: 'OGR', itemStyle: { color: brandColors['OGR'] } },
+                { value: 5.24, name: 'SKAP', itemStyle: { color: brandColors['SKAP'] } }
+            ];
+
+            yoyChart.setOption({
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: { type: 'shadow' },
+                    formatter: '{b}: {c}%'
+                },
+                grid: { left: '3%', right: '8%', bottom: '3%', top: '5%', containLabel: true },
+                xAxis: { type: 'value', axisLabel: { formatter: '{value}%' }, splitLine: { lineStyle: { type: 'dashed' } } },
+                yAxis: { type: 'category', data: yoyData.map(item => item.name).reverse(), axisLabel: { fontWeight: 'bold' } },
+                series: [
+                    {
+                        type: 'bar',
+                        data: yoyData.reverse(),
+                        label: { show: true, position: 'right', formatter: '{c}%', fontWeight: 'bold' },
+                        barWidth: '50%',
+                        itemStyle: { borderRadius: [0, 4, 4, 0] }
+                    }
+                ]
+            });
+
+            // 监听窗口大小变化以自适应图表
+            window.addEventListener('resize', function() {
+                achieveChart.resize();
+                yoyChart.resize();
+            });
+        });
+    </script>
+</body>
+</html>

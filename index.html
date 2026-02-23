@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>集团鞋品牌经营数据分析报告 (2602财年)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['"Noto Sans SC"', 'sans-serif'] },
+                    colors: { belle: { 50: '#fff1f2', 100: '#ffe4e6', 500: '#f43f5e', 600: '#e11d48', 700: '#be123c', 900: '#881337' } }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #f8fafc; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .glass-header { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+    <header class="glass-header fixed top-0 w-full z-50 border-b border-slate-200 shadow-sm transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="bg-belle-600 text-white p-2 rounded-lg"><i class="fa-solid fa-shoe-prints"></i></div>
+                <span class="font-bold text-xl tracking-tight text-slate-900">BELLE GROUP <span class="font-normal text-slate-500">| 数据洞察中心</span></span>
+            </div>
+            <div class="flex items-center gap-4">
+                <button id="btnRefresh" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-belle-600 text-white text-sm font-medium hover:bg-belle-700 transition-colors">
+                    <i class="fa-solid fa-arrows-rotate"></i> 刷新数据
+                </button>
+                <span id="dataDate" class="text-sm font-medium text-slate-500"><i class="fa-regular fa-clock mr-1"></i> 数据截至: --</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="pt-24 pb-20">
+        <!-- 空数据提示 -->
+        <div id="emptyState" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12 hidden">
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-8 text-center">
+                <i class="fa-solid fa-folder-open text-4xl text-amber-500 mb-4"></i>
+                <h2 class="text-xl font-bold text-slate-800 mb-2">暂无数据</h2>
+                <p class="text-slate-600 mb-4">请将钉钉导出的 Excel 放入 <code class="bg-white px-2 py-1 rounded">Data</code> 目录，并确保文件中包含名为「鞋品牌」的 Sheet，然后点击「刷新数据」。</p>
+                <p id="emptyStateMessage" class="text-sm text-slate-500"></p>
+            </div>
+        </div>
+
+        <!-- 报告内容区（有数据时显示） -->
+        <div id="reportContent">
+
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden relative">
+                <div class="absolute top-0 right-0 w-1/2 h-full opacity-10 pointer-events-none" style="background-image: radial-gradient(circle at top right, #e11d48, transparent 70%);"></div>
+                <div class="p-10 lg:p-14 md:w-3/4 relative z-10">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-belle-50 text-belle-600 text-sm font-bold mb-6"><i class="fa-solid fa-bolt"></i> 2602财年报告</div>
+                    <h1 class="text-4xl md:text-5xl font-black text-slate-900 leading-tight mb-4">集团鞋品牌经营<br><span class="text-transparent bg-clip-text bg-gradient-to-r from-belle-600 to-rose-400">数据深度分析报告</span></h1>
+                    <p class="text-xl text-slate-500 font-medium mb-8">核心品牌对标：OGR / SKAP / Bata / 美丽宝</p>
+                    <div class="bg-slate-50 border-l-4 border-belle-600 p-6 rounded-r-xl">
+                        <h3 class="font-bold text-slate-900 text-lg mb-2">报告执行摘要</h3>
+                        <p class="text-slate-600 leading-relaxed">本报告全方位剖析四大核心品牌在 2602 财年的经营表现。通过精准对比 <strong class="text-slate-800">目标达成率、销售额同比及毛利率</strong> 等多维度核心指标，系统锁定各品牌业务优劣势，旨在发现经营痛点并挖掘业绩增长潜力。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+            <div class="flex items-center gap-3 mb-6">
+                <h2 class="text-2xl font-bold text-slate-900">核心经营指标对标概览</h2>
+                <div class="h-px bg-slate-200 flex-grow ml-4"></div>
+            </div>
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-sm tracking-wide text-slate-500 uppercase">
+                                <th class="py-4 px-6 font-bold">品牌 / 维度</th>
+                                <th class="py-4 px-6 font-bold text-right">达成率 (%)</th>
+                                <th class="py-4 px-6 font-bold text-right">销售额同比 (%)</th>
+                                <th class="py-4 px-6 font-bold text-right">毛利率 (%)</th>
+                                <th class="py-4 px-6 font-bold text-right">最终销额 (万元)</th>
+                                <th class="py-4 px-6 font-bold text-right">最终均价 (元)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportTableBody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col">
+                    <h3 class="font-bold text-xl text-slate-900 mb-2">目标达成率对标</h3>
+                    <p id="achieveSubtitle" class="text-sm text-slate-500 mb-6">--</p>
+                    <div id="achieveChart" class="w-full h-80 flex-grow"></div>
+                    <div id="achieveInsight" class="mt-4 p-4 bg-red-50 rounded-lg border border-red-100 text-sm text-red-800"></div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col">
+                    <h3 class="font-bold text-xl text-slate-900 mb-2">销售额同比增速</h3>
+                    <p id="yoySubtitle" class="text-sm text-slate-500 mb-6">--</p>
+                    <div id="yoyChart" class="w-full h-80 flex-grow"></div>
+                    <div id="yoyInsight" class="mt-4 p-4 bg-emerald-50 rounded-lg border border-emerald-100 text-sm text-emerald-800"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+            <h2 class="text-2xl font-bold text-slate-900 mb-6">毛利率梯队与盈利能力洞察</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div id="highMarginCard" class="bg-white rounded-2xl shadow-sm border border-slate-100 p-8 flex items-start gap-6 hover:-translate-y-1 transition-transform duration-300"></div>
+                <div id="lowMarginCard" class="bg-white rounded-2xl shadow-sm border border-slate-100 p-8 flex items-start gap-6 hover:-translate-y-1 transition-transform duration-300"></div>
+            </div>
+        </section>
+
+        <!-- 毛利率同比分析 -->
+        <section id="marginYoySection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+            <h2 class="text-2xl font-bold text-slate-900 mb-6">毛利率同比分析</h2>
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+                <div id="marginYoyChart" class="w-full h-80"></div>
+                <p id="marginYoyConclusion" class="mt-4 text-slate-600 text-sm"></p>
+            </div>
+        </section>
+
+        <!-- 四品牌分渠道同比与 AI 洞察 -->
+        <section id="channelSection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+            <h2 class="text-2xl font-bold text-slate-900 mb-6">四品牌分渠道同比与洞察</h2>
+            <div id="channelBrandBlocks" class="space-y-6"></div>
+        </section>
+
+        <!-- 核心品牌优劣势总结 -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-5">
+                    <div class="lg:col-span-2 relative h-64 lg:h-auto bg-slate-100">
+                        <img src="https://images.unsplash.com/photo-1549298916-b41d501d3772?q=80&w=2012&auto=format&fit=crop" alt="高级鞋履零售店" class="absolute inset-0 w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-r from-transparent to-white opacity-50 lg:opacity-100"></div>
+                    </div>
+                    <div class="lg:col-span-3 p-8 lg:p-12">
+                        <h2 class="text-2xl font-bold text-slate-900 mb-6">核心品牌经营优劣势总结</h2>
+                        <ul id="advantageList" class="space-y-6"></ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 战略破局建议 -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+            <h2 class="text-2xl font-bold text-slate-900 mb-6 text-center">经营结论与战略破局建议</h2>
+            <div id="suggestionsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+        </section>
+
+        <!-- AI 自然语言问数据（占位） -->
+        <section id="askSection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+            <h2 class="text-2xl font-bold text-slate-900 mb-4">智能问答</h2>
+            <p class="text-slate-500 text-sm mb-4">对当前报告数据提问，AI 将基于「鞋品牌」表进行解读。（需配置 AI 服务后可用）</p>
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+                <div class="flex gap-2">
+                    <input type="text" id="askInput" placeholder="例如：OGR 和 SKAP 哪个毛利率更高？" class="flex-1 px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-belle-500 focus:border-transparent">
+                    <button type="button" id="btnAsk" class="px-4 py-2 rounded-lg bg-slate-700 text-white text-sm font-medium hover:bg-slate-800">提问</button>
+                </div>
+                <div id="askAnswer" class="mt-4 p-4 bg-slate-50 rounded-lg text-slate-700 text-sm min-h-[80px]">回答将显示在此处。当前为占位，需后端接入 AI 接口后生效。</div>
+            </div>
+        </section>
+
+        </div>
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 class="text-2xl font-bold text-white mb-4 tracking-widest">持续监测与战略执行</h2>
+            <p class="text-lg text-slate-500 mb-8">数据驱动决策，敏捷响应市场</p>
+            <div class="border-t border-slate-800 pt-8 text-sm">&copy; 2026 BELLE GROUP. 数据分析中心 | 机密报告，请勿外传。</div>
+        </div>
+    </footer>
+
+    <script>
+(function() {
+    const brandColors = { '集团整体': '#94a3b8', '美丽宝': '#a855f7', 'Bata': '#3b82f6', 'OGR': '#f43f5e', 'SKAP': '#f97316' };
+    const brandDots = { '集团整体': 'bg-slate-400', 'OGR': 'bg-belle-500', 'Bata': 'bg-blue-500', 'SKAP': 'bg-orange-400', '美丽宝': 'bg-purple-500' };
+    const brandLetters = { 'OGR': 'O', 'Bata': 'B', 'SKAP': 'S', '美丽宝': 'M' };
+
+    function fmtPct(v) { return v != null ? (typeof v === 'number' ? v.toFixed(2) : v) + '%' : '—'; }
+    function fmtNum(v) { return v != null ? (typeof v === 'number' ? v.toLocaleString('zh-CN', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) : v) : '—'; }
+
+    function rowClass(metric, val, groupVal) {
+        if (val == null || groupVal == null) return 'text-slate-600';
+        if (metric === 'achieveRate' || metric === 'yoyRate' || metric === 'marginRate') return val >= groupVal ? 'font-bold text-green-600' : 'font-bold text-red-500';
+        return 'text-slate-600';
+    }
+
+    function renderTable(tableRows, groupRow) {
+        const tbody = document.getElementById('reportTableBody');
+        if (!tbody) return;
+        tbody.innerHTML = tableRows.map(r => {
+            const isGroup = r.name === '集团整体';
+            const sub = isGroup ? ' <span class="text-xs font-normal text-slate-400">(含HP不含OGR)</span>' : '';
+            const achieveCls = rowClass('achieveRate', r.achieveRate, groupRow && groupRow.achieveRate);
+            const yoyCls = rowClass('yoyRate', r.yoyRate, groupRow && groupRow.yoyRate);
+            const marginCls = rowClass('marginRate', r.marginRate, groupRow && groupRow.marginRate);
+            return '<tr class="hover:bg-slate-50 transition-colors">' +
+                '<td class="py-4 px-6 font-bold text-slate-900 flex items-center gap-2"><div class="w-2 h-2 rounded-full ' + (brandDots[r.name] || 'bg-slate-400') + '"></div> ' + r.nameLabel + sub + '</td>' +
+                '<td class="py-4 px-6 text-right ' + achieveCls + '">' + fmtPct(r.achieveRate) + '</td>' +
+                '<td class="py-4 px-6 text-right ' + yoyCls + '">' + fmtPct(r.yoyRate) + '</td>' +
+                '<td class="py-4 px-6 text-right ' + marginCls + '">' + fmtPct(r.marginRate) + '</td>' +
+                '<td class="py-4 px-6 text-right text-slate-600">' + fmtNum(r.sales) + '</td>' +
+                '<td class="py-4 px-6 text-right text-slate-600">' + fmtNum(r.avgPrice) + '</td></tr>';
+        }).join('');
+    }
+
+    function renderBarChart(containerId, dataKey, title, data) {
+        const el = document.getElementById(containerId);
+        if (!el || !data || !data.length) return null;
+        const chart = echarts.init(el);
+        const sorted = data.filter(d => d.value != null).sort((a, b) => (a.value || 0) - (b.value || 0));
+        const names = sorted.map(d => d.name);
+        const values = sorted.map(d => ({ value: d.value, name: d.name, itemStyle: { color: brandColors[d.name] } }));
+        chart.setOption({
+            tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: '{b}: {c}%' },
+            grid: { left: '3%', right: '8%', bottom: '3%', top: '5%', containLabel: true },
+            xAxis: { type: 'value', axisLabel: { formatter: '{value}%' }, splitLine: { lineStyle: { type: 'dashed' } } },
+            yAxis: { type: 'category', data: names.reverse(), axisLabel: { fontWeight: 'bold' } },
+            series: [{ type: 'bar', data: values.reverse(), label: { show: true, position: 'right', formatter: '{c}%', fontWeight: 'bold' }, barWidth: '50%', itemStyle: { borderRadius: [0, 4, 4, 0] } }]
+        });
+        return chart;
+    }
+
+    function renderMarginYoy(marginYoy, marginCards) {
+        const section = document.getElementById('marginYoySection');
+        const chartEl = document.getElementById('marginYoyChart');
+        const conclusionEl = document.getElementById('marginYoyConclusion');
+        if (!marginYoy || Object.values(marginYoy).every(v => v == null)) {
+            if (section) section.classList.add('hidden');
+            return;
+        }
+        if (section) section.classList.remove('hidden');
+        const data = Object.entries(marginYoy).filter(([, v]) => v != null).map(([name, value]) => ({ name, value, itemStyle: { color: brandColors[name] } }));
+        if (chartEl && data.length) {
+            const chart = echarts.init(chartEl);
+            const sorted = [...data].sort((a, b) => (a.value || 0) - (b.value || 0));
+            chart.setOption({
+                tooltip: { trigger: 'axis', formatter: '{b}: {c} 个百分点' },
+                grid: { left: '3%', right: '8%', bottom: '3%', top: '5%', containLabel: true },
+                xAxis: { type: 'value', axisLabel: { formatter: '{value}pp' }, splitLine: { lineStyle: { type: 'dashed' } } },
+                yAxis: { type: 'category', data: sorted.map(d => d.name).reverse(), axisLabel: { fontWeight: 'bold' } },
+                series: [{ type: 'bar', data: sorted.map(d => ({ value: d.value, name: d.name, itemStyle: d.itemStyle })).reverse(), label: { show: true, position: 'right', formatter: '{c}pp' }, barWidth: '50%', itemStyle: { borderRadius: [0, 4, 4, 0] } }]
+            });
+            window._marginYoyChart = chart;
+        }
+        if (conclusionEl) conclusionEl.textContent = '毛利率同比反映盈利结构变化：正值为改善，负值为承压，可结合各品牌定价与成本策略综合研判。';
+    }
+
+    function renderMarginCards(marginCards) {
+        const high = document.getElementById('highMarginCard');
+        const low = document.getElementById('lowMarginCard');
+        const gm = marginCards && marginCards.groupMargin != null ? marginCards.groupMargin : null;
+        if (high) {
+            const h = marginCards && marginCards.highMargin;
+            high.innerHTML = h ? '<div class="flex-shrink-0"><div class="text-5xl font-black text-green-500 leading-none">' + h.value.toFixed(1) + '%</div><div class="text-sm font-bold text-slate-400 mt-2 uppercase tracking-wider">' + h.brand + ' 最高毛利</div></div><div><h4 class="text-lg font-bold text-slate-800 mb-2">高溢价品牌梯队</h4><p class="text-slate-600">' + h.brand + ' 等毛利率高于集团均值，属于高溢价品牌，盈利护城河深厚。</p></div>' : '<div><h4 class="text-lg font-bold text-slate-800 mb-2">高溢价品牌梯队</h4><p class="text-slate-600">暂无数据。</p></div>';
+        }
+        if (low) {
+            low.innerHTML = gm != null ? '<div class="flex-shrink-0"><div class="text-5xl font-black text-slate-800 leading-none">' + gm.toFixed(1) + '%</div><div class="text-sm font-bold text-slate-400 mt-2 uppercase tracking-wider">集团整体 均值</div></div><div><h4 class="text-lg font-bold text-slate-800 mb-2">成本承压梯队</h4><p class="text-slate-600">毛利率低于集团大盘的品牌整体盈利能力相对较弱，需关注成本与定价。</p></div>' : '<div><h4 class="text-lg font-bold text-slate-800 mb-2">成本承压梯队</h4><p class="text-slate-600">暂无数据。</p></div>';
+        }
+    }
+
+    function renderChannelSection(channelByBrand, channelInsights) {
+        const section = document.getElementById('channelSection');
+        const container = document.getElementById('channelBrandBlocks');
+        const hasAny = channelByBrand && Object.values(channelByBrand).some(arr => arr && arr.length > 0);
+        if (!hasAny) {
+            if (section) section.classList.add('hidden');
+            return;
+        }
+        if (section) section.classList.remove('hidden');
+        if (!container) return;
+        const brands = ['OGR', 'SKAP', 'Bata', '美丽宝'];
+        container.innerHTML = brands.map(b => {
+            const channels = (channelByBrand && channelByBrand[b]) || [];
+            const insight = (channelInsights && channelInsights[b]) || '暂无分渠道数据。';
+            const rows = channels.length ? channels.map(c => '<tr class="hover:bg-slate-50"><td class="py-2 px-4">' + c.channel + '</td><td class="py-2 px-4 text-right">' + fmtPct(c.yoyRate) + '</td></tr>').join('') : '<tr><td colspan="2" class="py-4 text-slate-500 text-center">暂无渠道数据</td></tr>';
+            return '<div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6"><h4 class="font-bold text-slate-800 mb-2">' + b + '</h4><table class="w-full text-left mb-4"><thead><tr class="text-slate-500 text-sm"><th class="py-2 px-4">渠道</th><th class="py-2 px-4 text-right">销售额同比</th></tr></thead><tbody>' + rows + '</tbody></table><div class="p-3 bg-slate-50 rounded-lg text-sm text-slate-700">' + insight + '</div></div>';
+        }).join('');
+    }
+
+    function renderAdvantage(advantageDisadvantage) {
+        const list = document.getElementById('advantageList');
+        if (!list) return;
+        const brands = ['OGR', 'Bata', 'SKAP', '美丽宝'];
+        const icons = { OGR: 'bg-belle-100 text-belle-600', Bata: 'bg-blue-100 text-blue-600', SKAP: 'bg-orange-100 text-orange-600', '美丽宝': 'bg-purple-100 text-purple-600' };
+        const labels = { OGR: 'OGR 品牌', Bata: 'Bata (拔佳)', SKAP: 'SKAP (圣伽步)', '美丽宝': '美丽宝 (Mirabell)' };
+        list.innerHTML = brands.map(b => {
+            const text = (advantageDisadvantage && advantageDisadvantage[b]) || '暂无该品牌数据。';
+            return '<li class="flex items-start"><div class="flex-shrink-0 w-8 h-8 rounded-full ' + (icons[b] || 'bg-slate-100') + ' flex items-center justify-center font-bold mt-1">' + (brandLetters[b] || '') + '</div><div class="ml-4"><h4 class="text-lg font-bold text-slate-800">' + (labels[b] || b) + '</h4><p class="text-slate-600 mt-1">' + text + '</p></div></li>';
+        }).join('');
+    }
+
+    function renderSuggestions(suggestions) {
+        const grid = document.getElementById('suggestionsGrid');
+        if (!grid || !suggestions || !suggestions.length) return;
+        const colorMap = { purple: 'border-t-purple-500', belle: 'border-t-belle-500', orange: 'border-t-orange-500', blue: 'border-t-blue-500' };
+        grid.innerHTML = suggestions.map(s => '<div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6 border-t-4 ' + (colorMap[s.color] || '') + ' hover:shadow-md transition-shadow"><div class="text-3xl text-' + s.color + '-500 mb-4"><i class="fa-solid fa-' + s.icon + '"></i></div><h3 class="text-xl font-bold text-slate-800 mb-3">' + s.title + '</h3><p class="text-slate-600 text-sm leading-relaxed">' + s.text + '</p></div>').join('');
+    }
+
+    function setDataDate(dateStr) {
+        const el = document.getElementById('dataDate');
+        if (el) el.innerHTML = '<i class="fa-regular fa-clock mr-1"></i> 数据截至: ' + (dateStr || '--');
+    }
+
+    function showEmpty(message) {
+        document.getElementById('emptyState').classList.remove('hidden');
+        document.getElementById('emptyStateMessage').textContent = message || '';
+        document.getElementById('reportContent').style.display = 'none';
+        setDataDate(null);
+    }
+
+    function showReport() {
+        document.getElementById('emptyState').classList.add('hidden');
+        document.getElementById('reportContent').style.display = 'block';
+    }
+
+    let achieveChart, yoyChart;
+
+    function applyReport(data) {
+        showReport();
+        setDataDate(data.dataDate);
+        const groupRow = data.tableRows && data.tableRows.find(r => r.name === '集团整体');
+        renderTable(data.tableRows || [], groupRow);
+        renderMarginCards(data.marginCards);
+
+        const achieveData = (data.tableRows || []).map(r => ({ name: r.name, value: r.achieveRate })).filter(d => d.value != null);
+        achieveChart = renderBarChart('achieveChart', 'achieveRate', '达成率', achieveData);
+        document.getElementById('achieveSubtitle').textContent = data.insights && data.insights.achieveText ? data.insights.achieveText : '各品牌与集团达成率对比如上。';
+        document.getElementById('achieveInsight').innerHTML = '<i class="fa-solid fa-circle-exclamation mr-1"></i> <strong>洞察：</strong> ' + (data.insights && data.insights.achieveText ? data.insights.achieveText : '请结合图表与表格查看。');
+
+        const yoyData = (data.tableRows || []).map(r => ({ name: r.name, value: r.yoyRate })).filter(d => d.value != null);
+        yoyChart = renderBarChart('yoyChart', 'yoyRate', '同比', yoyData);
+        document.getElementById('yoySubtitle').textContent = data.insights && data.insights.yoyText ? data.insights.yoyText : '各品牌销售额同比对比如上。';
+        document.getElementById('yoyInsight').innerHTML = '<i class="fa-solid fa-lightbulb mr-1"></i> <strong>洞察：</strong> ' + (data.insights && data.insights.yoyText ? data.insights.yoyText : '请结合图表与表格查看。');
+
+        renderMarginYoy(data.marginYoy, data.marginCards);
+        renderChannelSection(data.channelByBrand, data.channelInsights);
+        renderAdvantage(data.advantageDisadvantage);
+        renderSuggestions(data.suggestions);
+
+        setTimeout(function() {
+            if (achieveChart) achieveChart.resize();
+            if (yoyChart) yoyChart.resize();
+            if (window._marginYoyChart) window._marginYoyChart.resize();
+        }, 100);
+    }
+
+    async function loadReport() {
+        const btn = document.getElementById('btnRefresh');
+        if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 加载中...'; }
+        try {
+            const res = await fetch('/api/latest-report');
+            const data = await res.json();
+            if (data.error) {
+                showEmpty(data.message || '暂无数据');
+                return;
+            }
+            applyReport(data);
+        } catch (e) {
+            showEmpty('无法连接本地服务，请确认已运行 npm start 并访问 http://localhost:3000/index.html');
+        } finally {
+            if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-arrows-rotate"></i> 刷新数据'; }
+        }
+    }
+
+    document.getElementById('btnRefresh').addEventListener('click', loadReport);
+    document.getElementById('btnAsk').addEventListener('click', function() {
+        document.getElementById('askAnswer').textContent = '智能问答需后端配置 AI 接口（如 /api/ask）后生效。当前为占位。';
+    });
+
+    window.addEventListener('resize', function() {
+        if (achieveChart) achieveChart.resize();
+        if (yoyChart) yoyChart.resize();
+        if (window._marginYoyChart) window._marginYoyChart.resize();
+    });
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadReport);
+    else loadReport();
+})();
+    </script>
+</body>
+</html>
