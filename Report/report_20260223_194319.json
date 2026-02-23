@@ -1,0 +1,257 @@
+{
+  "reportId": "20260223_194319",
+  "createdAt": "2026-02-23T11:43:19.313Z",
+  "dataSourceFile": "2602财年-当月累计销售数据-截止至2026-02-22.xlsx",
+  "dataDate": "2026-02-23",
+  "periodLabel": "2602财年-当月累计销售数据-截止至2026-02-22",
+  "tableRows": [
+    {
+      "name": "集团整体",
+      "nameLabel": "集团整体",
+      "achieveRate": 93.915457,
+      "yoyRate": 21.590341,
+      "marginRate": 55.393746,
+      "marginYoy": null,
+      "sales": 23291.1,
+      "avgPrice": 333.85545654
+    },
+    {
+      "name": "OGR",
+      "nameLabel": "OGR",
+      "achieveRate": 61.807682,
+      "yoyRate": 10.055272,
+      "marginRate": 62.574472,
+      "marginYoy": null,
+      "sales": 873.3,
+      "avgPrice": 698.32709805
+    },
+    {
+      "name": "Bata",
+      "nameLabel": "Bata (拔佳)",
+      "achieveRate": 81.553815,
+      "yoyRate": 18.971588,
+      "marginRate": 49.277101,
+      "marginYoy": null,
+      "sales": 760.9,
+      "avgPrice": 326.2347351
+    },
+    {
+      "name": "SKAP",
+      "nameLabel": "SKAP (圣伽步)",
+      "achieveRate": 53.235426,
+      "yoyRate": 5.2381459999999995,
+      "marginRate": 47.777804,
+      "marginYoy": null,
+      "sales": 171.4,
+      "avgPrice": 495.42388889
+    },
+    {
+      "name": "美丽宝",
+      "nameLabel": "美丽宝 (Mirabell)",
+      "achieveRate": 29.661241999999998,
+      "yoyRate": 79.446662,
+      "marginRate": 67.023911,
+      "marginYoy": null,
+      "sales": 30.5,
+      "avgPrice": 614.27475806
+    }
+  ],
+  "achieveRate": {
+    "集团整体": 93.915457,
+    "OGR": 61.807682,
+    "Bata": 81.553815,
+    "SKAP": 53.235426,
+    "美丽宝": 29.661241999999998
+  },
+  "yoyRate": {
+    "集团整体": 21.590341,
+    "OGR": 10.055272,
+    "Bata": 18.971588,
+    "SKAP": 5.2381459999999995,
+    "美丽宝": 79.446662
+  },
+  "marginRate": {
+    "集团整体": 55.393746,
+    "OGR": 62.574472,
+    "Bata": 49.277101,
+    "SKAP": 47.777804,
+    "美丽宝": 67.023911
+  },
+  "marginYoy": {
+    "集团整体": null,
+    "OGR": null,
+    "Bata": null,
+    "SKAP": null,
+    "美丽宝": null
+  },
+  "channelByBrand": {
+    "OGR": [
+      {
+        "channel": "天猫",
+        "yoyRate": 20.793257
+      },
+      {
+        "channel": "唯品会",
+        "yoyRate": 0
+      },
+      {
+        "channel": "抖音",
+        "yoyRate": 14.541396
+      },
+      {
+        "channel": "京东",
+        "yoyRate": -0.19029772
+      },
+      {
+        "channel": "拼多多",
+        "yoyRate": 73.175628
+      },
+      {
+        "channel": "其他",
+        "yoyRate": -0.07007443
+      }
+    ],
+    "SKAP": [
+      {
+        "channel": "天猫",
+        "yoyRate": 16.303729999999998
+      },
+      {
+        "channel": "唯品会",
+        "yoyRate": 4.624053999999999
+      },
+      {
+        "channel": "抖音",
+        "yoyRate": -0.49374972
+      },
+      {
+        "channel": "京东",
+        "yoyRate": 29.943254000000003
+      },
+      {
+        "channel": "拼多多",
+        "yoyRate": 32.410251
+      },
+      {
+        "channel": "其他",
+        "yoyRate": -0.81806172
+      }
+    ],
+    "Bata": [
+      {
+        "channel": "天猫",
+        "yoyRate": 14.699332000000002
+      },
+      {
+        "channel": "唯品会",
+        "yoyRate": 25.032035000000004
+      },
+      {
+        "channel": "抖音",
+        "yoyRate": 38.813824000000004
+      },
+      {
+        "channel": "京东",
+        "yoyRate": 51.986855
+      },
+      {
+        "channel": "拼多多",
+        "yoyRate": -0.22906193
+      },
+      {
+        "channel": "其他",
+        "yoyRate": -0.29186522
+      }
+    ],
+    "美丽宝": [
+      {
+        "channel": "天猫",
+        "yoyRate": 1.03563798
+      },
+      {
+        "channel": "唯品会",
+        "yoyRate": 0
+      },
+      {
+        "channel": "抖音",
+        "yoyRate": -0.86185674
+      },
+      {
+        "channel": "京东",
+        "yoyRate": 14.59452532
+      },
+      {
+        "channel": "拼多多",
+        "yoyRate": 0
+      },
+      {
+        "channel": "其他",
+        "yoyRate": -1
+      }
+    ]
+  },
+  "channelInsights": {
+    "OGR": "OGR：增长最佳渠道为「拼多多」（同比 73.175628%）；「京东」同比 -0.19029772%，需关注。 集团同比 21.590341%，可对比各渠道与大盘表现。",
+    "SKAP": "SKAP (圣伽步)：增长最佳渠道为「拼多多」（同比 32.410251%）；「其他」同比 -0.81806172%，需关注。 集团同比 21.590341%，可对比各渠道与大盘表现。",
+    "Bata": "Bata (拔佳)：增长最佳渠道为「京东」（同比 51.986855%）；「其他」同比 -0.29186522%，需关注。 集团同比 21.590341%，可对比各渠道与大盘表现。",
+    "美丽宝": "美丽宝 (Mirabell)：增长最佳渠道为「京东」（同比 14.59452532%）；「其他」同比 -1%，需关注。 集团同比 21.590341%，可对比各渠道与大盘表现。"
+  },
+  "insights": {
+    "achieveText": "四个品牌均未达到集团 93.915457% 的平均水平，需加强目标管理。",
+    "yoyText": "美丽宝 (Mirabell) 增速高于集团；其余品牌可深挖增长点。"
+  },
+  "suggestions": [
+    {
+      "brand": "美丽宝",
+      "icon": "bullseye",
+      "color": "purple",
+      "title": "美丽宝: 目标重塑",
+      "text": "达成率仅 29.661241999999998%，目标设定可能偏离实际。建议重新评估市场潜力并科学调整目标基线。"
+    },
+    {
+      "brand": "OGR",
+      "icon": "rocket",
+      "color": "belle",
+      "title": "OGR: 营销扩张",
+      "text": "毛利率 62.574472% 高于集团，具备溢价能力。应加大营销投入以提升销量与规模。"
+    },
+    {
+      "brand": "SKAP",
+      "icon": "magnifying-glass-chart",
+      "color": "orange",
+      "title": "SKAP: 深度挖潜",
+      "text": "增速 5.2381459999999995% 低于集团，需深入分析渠道与产品结构，寻找增长突破点。"
+    },
+    {
+      "brand": "Bata",
+      "icon": "shield-halved",
+      "color": "blue",
+      "title": "Bata: 结构优化",
+      "text": "增速 18.971588% 低于集团，需深入分析渠道与产品结构，寻找增长突破点。"
+    }
+  ],
+  "advantageDisadvantage": {
+    "OGR": "高毛利（62.574472%）带来强溢价能力；均价 698.32709805 元处于中高端定位 但 达成率 61.807682% 低于集团；增速 10.055272% 落后于大盘",
+    "SKAP": "均价 495.42388889 元处于中高端定位 但 达成率 53.235426% 低于集团；增速 5.2381459999999995% 落后于大盘；毛利率 47.777804% 低于集团，盈利承压",
+    "Bata": "达成率 81.553815% 低于集团；增速 18.971588% 落后于大盘；毛利率 49.277101% 低于集团，盈利承压",
+    "美丽宝": "高毛利（67.023911%）带来强溢价能力；均价 614.27475806 元处于中高端定位；销售额同比 79.446662% 高于集团，增长强劲 但 达成率 29.661241999999998% 低于集团"
+  },
+  "marginCards": {
+    "highMargin": {
+      "brand": "美丽宝 (Mirabell)",
+      "value": 67.023911
+    },
+    "lowMargin": [
+      {
+        "brand": "SKAP (圣伽步)",
+        "value": 47.777804
+      },
+      {
+        "brand": "Bata (拔佳)",
+        "value": 49.277101
+      }
+    ],
+    "groupMargin": 55.393746
+  },
+  "yoyPeriodLabel": "2026年2月 vs 2025年2月"
+}

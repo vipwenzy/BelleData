@@ -34,11 +34,13 @@
                 <div class="bg-belle-600 text-white p-2 rounded-lg"><i class="fa-solid fa-shoe-prints"></i></div>
                 <span class="font-bold text-xl tracking-tight text-slate-900">BELLE GROUP <span class="font-normal text-slate-500">| 数据洞察中心</span></span>
             </div>
-            <div class="flex items-center gap-4">
-                <button id="btnRefresh" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-belle-600 text-white text-sm font-medium hover:bg-belle-700 transition-colors">
-                    <i class="fa-solid fa-arrows-rotate"></i> 刷新数据
+            <div class="flex items-center gap-4 flex-wrap">
+                <button id="btnDataFiles" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-600 text-white text-sm font-medium hover:bg-slate-700 transition-colors">
+                    <i class="fa-solid fa-folder-open"></i> 原始数据
                 </button>
-                <span id="dataDate" class="text-sm font-medium text-slate-500"><i class="fa-regular fa-clock mr-1"></i> 数据截至: --</span>
+                <div class="flex flex-col text-sm font-medium text-slate-500 min-w-0">
+                    <span id="dataSource" class="truncate"><i class="fa-solid fa-file-excel mr-1"></i> 数据源: --</span>
+                </div>
             </div>
         </div>
     </header>
@@ -49,7 +51,7 @@
             <div class="bg-amber-50 border border-amber-200 rounded-2xl p-8 text-center">
                 <i class="fa-solid fa-folder-open text-4xl text-amber-500 mb-4"></i>
                 <h2 class="text-xl font-bold text-slate-800 mb-2">暂无数据</h2>
-                <p class="text-slate-600 mb-4">请将钉钉导出的 Excel 放入 <code class="bg-white px-2 py-1 rounded">Data</code> 目录，并确保文件中包含名为「鞋品牌」的 Sheet，然后点击「刷新数据」。</p>
+                <p class="text-slate-600 mb-4">请将钉钉导出的 Excel（.xls / .xlsx）放入 <code class="bg-white px-2 py-1 rounded">Data</code> 目录，确保含 <strong>「鞋品牌」</strong> Sheet，然后点击「<strong>生成报告</strong>」：系统将读取 Data 并生成中间数据与 AI 洞察，写入 Report 后在此展示。</p>
                 <p id="emptyStateMessage" class="text-sm text-slate-500"></p>
             </div>
         </div>
@@ -86,6 +88,7 @@
                                 <th class="py-4 px-6 font-bold text-right">达成率 (%)</th>
                                 <th class="py-4 px-6 font-bold text-right">销售额同比 (%)</th>
                                 <th class="py-4 px-6 font-bold text-right">毛利率 (%)</th>
+                                <th class="py-4 px-6 font-bold text-right">毛利率同比 (pp)</th>
                                 <th class="py-4 px-6 font-bold text-right">最终销额 (万元)</th>
                                 <th class="py-4 px-6 font-bold text-right">最终均价 (元)</th>
                             </tr>
@@ -93,6 +96,7 @@
                         <tbody id="reportTableBody" class="divide-y divide-slate-100"></tbody>
                     </table>
                 </div>
+                <p id="tableYoyPeriodLabel" class="text-xs text-slate-500 px-6 py-2 hidden"></p>
             </div>
         </section>
 
@@ -107,9 +111,18 @@
                 <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col">
                     <h3 class="font-bold text-xl text-slate-900 mb-2">销售额同比增速</h3>
                     <p id="yoySubtitle" class="text-sm text-slate-500 mb-6">--</p>
+                    <p id="yoyPeriodLabel" class="text-xs text-slate-400 mb-2 hidden"></p>
                     <div id="yoyChart" class="w-full h-80 flex-grow"></div>
                     <div id="yoyInsight" class="mt-4 p-4 bg-emerald-50 rounded-lg border border-emerald-100 text-sm text-emerald-800"></div>
                 </div>
+            </div>
+        </section>
+
+        <!-- 毛利率对标柱状图 -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+            <h2 class="text-2xl font-bold text-slate-900 mb-6">毛利率对标</h2>
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+                <div id="marginChart" class="w-full h-80"></div>
             </div>
         </section>
 
@@ -123,7 +136,8 @@
 
         <!-- 毛利率同比分析 -->
         <section id="marginYoySection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
-            <h2 class="text-2xl font-bold text-slate-900 mb-6">毛利率同比分析</h2>
+            <h2 class="text-2xl font-bold text-slate-900 mb-2">毛利率同比分析</h2>
+            <p id="marginYoyPeriodLabel" class="text-sm text-slate-500 mb-4 hidden"></p>
             <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
                 <div id="marginYoyChart" class="w-full h-80"></div>
                 <p id="marginYoyConclusion" class="mt-4 text-slate-600 text-sm"></p>
@@ -158,21 +172,25 @@
             <div id="suggestionsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"></div>
         </section>
 
-        <!-- AI 自然语言问数据（占位） -->
-        <section id="askSection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
-            <h2 class="text-2xl font-bold text-slate-900 mb-4">智能问答</h2>
-            <p class="text-slate-500 text-sm mb-4">对当前报告数据提问，AI 将基于「鞋品牌」表进行解读。（需配置 AI 服务后可用）</p>
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
-                <div class="flex gap-2">
-                    <input type="text" id="askInput" placeholder="例如：OGR 和 SKAP 哪个毛利率更高？" class="flex-1 px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-belle-500 focus:border-transparent">
-                    <button type="button" id="btnAsk" class="px-4 py-2 rounded-lg bg-slate-700 text-white text-sm font-medium hover:bg-slate-800">提问</button>
-                </div>
-                <div id="askAnswer" class="mt-4 p-4 bg-slate-50 rounded-lg text-slate-700 text-sm min-h-[80px]">回答将显示在此处。当前为占位，需后端接入 AI 接口后生效。</div>
-            </div>
-        </section>
-
         </div>
     </main>
+
+    <!-- 原始数据弹层 -->
+    <div id="dataFilesModal" class="fixed inset-0 z-[100] hidden" aria-hidden="true">
+        <div class="absolute inset-0 bg-black/50" id="dataFilesModalBackdrop"></div>
+        <div class="absolute right-0 top-0 bottom-0 w-full max-w-lg bg-white shadow-2xl overflow-hidden flex flex-col">
+            <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+                <h2 class="text-lg font-bold text-slate-900">原始数据</h2>
+                <button type="button" id="dataFilesModalClose" class="p-2 rounded-lg hover:bg-slate-100 text-slate-500"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <div class="p-4 border-b border-slate-100">
+                <button type="button" id="btnRefreshDataFiles" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-belle-600 text-white text-sm font-medium hover:bg-belle-700">
+                    <i class="fa-solid fa-arrows-rotate"></i> 刷新数据
+                </button>
+            </div>
+            <div id="dataFilesList" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+        </div>
+    </div>
 
     <footer class="bg-slate-900 text-slate-400 py-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
@@ -189,7 +207,8 @@
     const brandLetters = { 'OGR': 'O', 'Bata': 'B', 'SKAP': 'S', '美丽宝': 'M' };
 
     function fmtPct(v) { return v != null ? (typeof v === 'number' ? v.toFixed(2) : v) + '%' : '—'; }
-    function fmtNum(v) { return v != null ? (typeof v === 'number' ? v.toLocaleString('zh-CN', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) : v) : '—'; }
+    function fmtPp(v) { return v != null && typeof v === 'number' ? v.toFixed(2) + 'pp' : '—'; }
+    function fmtNum(v) { return v != null ? (typeof v === 'number' ? Number(v).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',') : v) : '—'; }
 
     function rowClass(metric, val, groupVal) {
         if (val == null || groupVal == null) return 'text-slate-600';
@@ -211,11 +230,13 @@
                 '<td class="py-4 px-6 text-right ' + achieveCls + '">' + fmtPct(r.achieveRate) + '</td>' +
                 '<td class="py-4 px-6 text-right ' + yoyCls + '">' + fmtPct(r.yoyRate) + '</td>' +
                 '<td class="py-4 px-6 text-right ' + marginCls + '">' + fmtPct(r.marginRate) + '</td>' +
+                '<td class="py-4 px-6 text-right text-slate-600">' + fmtPp(r.marginYoy) + '</td>' +
                 '<td class="py-4 px-6 text-right text-slate-600">' + fmtNum(r.sales) + '</td>' +
                 '<td class="py-4 px-6 text-right text-slate-600">' + fmtNum(r.avgPrice) + '</td></tr>';
         }).join('');
     }
 
+    function fmtPctChart(v) { return v != null && typeof v === 'number' ? v.toFixed(2) + '%' : '—'; }
     function renderBarChart(containerId, dataKey, title, data) {
         const el = document.getElementById(containerId);
         if (!el || !data || !data.length) return null;
@@ -224,11 +245,11 @@
         const names = sorted.map(d => d.name);
         const values = sorted.map(d => ({ value: d.value, name: d.name, itemStyle: { color: brandColors[d.name] } }));
         chart.setOption({
-            tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: '{b}: {c}%' },
-            grid: { left: '3%', right: '8%', bottom: '3%', top: '5%', containLabel: true },
-            xAxis: { type: 'value', axisLabel: { formatter: '{value}%' }, splitLine: { lineStyle: { type: 'dashed' } } },
+            tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: function(params) { const p = params[0]; return p.name + ': ' + fmtPctChart(p.value); } },
+            grid: { left: '3%', right: '10%', bottom: '3%', top: '5%', containLabel: true },
+            xAxis: { type: 'value', axisLabel: { formatter: function(v) { return Number(v).toFixed(2) + '%'; } }, splitLine: { lineStyle: { type: 'dashed' } } },
             yAxis: { type: 'category', data: names.reverse(), axisLabel: { fontWeight: 'bold' } },
-            series: [{ type: 'bar', data: values.reverse(), label: { show: true, position: 'right', formatter: '{c}%', fontWeight: 'bold' }, barWidth: '50%', itemStyle: { borderRadius: [0, 4, 4, 0] } }]
+            series: [{ type: 'bar', data: values.reverse(), label: { show: true, position: 'right', formatter: function(p) { return fmtPctChart(p.value); }, fontWeight: 'bold' }, barWidth: '50%', itemStyle: { borderRadius: [0, 4, 4, 0] } }]
         });
         return chart;
     }
@@ -246,12 +267,13 @@
         if (chartEl && data.length) {
             const chart = echarts.init(chartEl);
             const sorted = [...data].sort((a, b) => (a.value || 0) - (b.value || 0));
+            const fmtPp = function(v) { return v != null && typeof v === 'number' ? v.toFixed(2) + 'pp' : '—'; };
             chart.setOption({
-                tooltip: { trigger: 'axis', formatter: '{b}: {c} 个百分点' },
-                grid: { left: '3%', right: '8%', bottom: '3%', top: '5%', containLabel: true },
-                xAxis: { type: 'value', axisLabel: { formatter: '{value}pp' }, splitLine: { lineStyle: { type: 'dashed' } } },
+                tooltip: { trigger: 'axis', formatter: function(params) { const p = params[0]; return p.name + ': ' + fmtPp(p.value) + ' 个百分点'; } },
+                grid: { left: '3%', right: '10%', bottom: '3%', top: '5%', containLabel: true },
+                xAxis: { type: 'value', axisLabel: { formatter: function(v) { return Number(v).toFixed(2) + 'pp'; } }, splitLine: { lineStyle: { type: 'dashed' } } },
                 yAxis: { type: 'category', data: sorted.map(d => d.name).reverse(), axisLabel: { fontWeight: 'bold' } },
-                series: [{ type: 'bar', data: sorted.map(d => ({ value: d.value, name: d.name, itemStyle: d.itemStyle })).reverse(), label: { show: true, position: 'right', formatter: '{c}pp' }, barWidth: '50%', itemStyle: { borderRadius: [0, 4, 4, 0] } }]
+                series: [{ type: 'bar', data: sorted.map(d => ({ value: d.value, name: d.name, itemStyle: d.itemStyle })).reverse(), label: { show: true, position: 'right', formatter: function(p) { return fmtPp(p.value); }, fontWeight: 'bold' }, barWidth: '50%', itemStyle: { borderRadius: [0, 4, 4, 0] } }]
             });
             window._marginYoyChart = chart;
         }
@@ -264,30 +286,51 @@
         const gm = marginCards && marginCards.groupMargin != null ? marginCards.groupMargin : null;
         if (high) {
             const h = marginCards && marginCards.highMargin;
-            high.innerHTML = h ? '<div class="flex-shrink-0"><div class="text-5xl font-black text-green-500 leading-none">' + h.value.toFixed(1) + '%</div><div class="text-sm font-bold text-slate-400 mt-2 uppercase tracking-wider">' + h.brand + ' 最高毛利</div></div><div><h4 class="text-lg font-bold text-slate-800 mb-2">高溢价品牌梯队</h4><p class="text-slate-600">' + h.brand + ' 等毛利率高于集团均值，属于高溢价品牌，盈利护城河深厚。</p></div>' : '<div><h4 class="text-lg font-bold text-slate-800 mb-2">高溢价品牌梯队</h4><p class="text-slate-600">暂无数据。</p></div>';
+            high.innerHTML = h ? '<div class="flex-shrink-0"><div class="text-5xl font-black text-green-500 leading-none">' + (typeof h.value === 'number' ? h.value.toFixed(2) : h.value) + '%</div><div class="text-sm font-bold text-slate-400 mt-2 uppercase tracking-wider">' + h.brand + ' 最高毛利</div></div><div><h4 class="text-lg font-bold text-slate-800 mb-2">高溢价品牌梯队</h4><p class="text-slate-600">' + h.brand + ' 等毛利率高于集团均值，属于高溢价品牌，盈利护城河深厚。</p></div>' : '<div><h4 class="text-lg font-bold text-slate-800 mb-2">高溢价品牌梯队</h4><p class="text-slate-600">暂无数据。</p></div>';
         }
         if (low) {
-            low.innerHTML = gm != null ? '<div class="flex-shrink-0"><div class="text-5xl font-black text-slate-800 leading-none">' + gm.toFixed(1) + '%</div><div class="text-sm font-bold text-slate-400 mt-2 uppercase tracking-wider">集团整体 均值</div></div><div><h4 class="text-lg font-bold text-slate-800 mb-2">成本承压梯队</h4><p class="text-slate-600">毛利率低于集团大盘的品牌整体盈利能力相对较弱，需关注成本与定价。</p></div>' : '<div><h4 class="text-lg font-bold text-slate-800 mb-2">成本承压梯队</h4><p class="text-slate-600">暂无数据。</p></div>';
+            low.innerHTML = gm != null ? '<div class="flex-shrink-0"><div class="text-5xl font-black text-slate-800 leading-none">' + (typeof gm === 'number' ? gm.toFixed(2) : gm) + '%</div><div class="text-sm font-bold text-slate-400 mt-2 uppercase tracking-wider">集团整体 均值</div></div><div><h4 class="text-lg font-bold text-slate-800 mb-2">成本承压梯队</h4><p class="text-slate-600">毛利率低于集团大盘的品牌整体盈利能力相对较弱，需关注成本与定价。</p></div>' : '<div><h4 class="text-lg font-bold text-slate-800 mb-2">成本承压梯队</h4><p class="text-slate-600">暂无数据。</p></div>';
         }
     }
 
-    function renderChannelSection(channelByBrand, channelInsights) {
+    function renderChannelSection(channelByBrand, channelInsights, periodLabel, yoyPeriodLabel) {
         const section = document.getElementById('channelSection');
         const container = document.getElementById('channelBrandBlocks');
         const hasAny = channelByBrand && Object.values(channelByBrand).some(arr => arr && arr.length > 0);
         if (!hasAny) {
             if (section) section.classList.add('hidden');
+            if (window._channelCharts) { Object.values(window._channelCharts).forEach(function(c) { if (c && c.dispose) c.dispose(); }); window._channelCharts = {}; }
             return;
         }
         if (section) section.classList.remove('hidden');
         if (!container) return;
+        const periodText = periodLabel ? ('销售额同比周期：' + periodLabel) : '销售额同比';
         const brands = ['OGR', 'SKAP', 'Bata', '美丽宝'];
+        if (window._channelCharts) { Object.values(window._channelCharts).forEach(function(c) { if (c && c.dispose) c.dispose(); }); window._channelCharts = {}; }
         container.innerHTML = brands.map(b => {
             const channels = (channelByBrand && channelByBrand[b]) || [];
             const insight = (channelInsights && channelInsights[b]) || '暂无分渠道数据。';
-            const rows = channels.length ? channels.map(c => '<tr class="hover:bg-slate-50"><td class="py-2 px-4">' + c.channel + '</td><td class="py-2 px-4 text-right">' + fmtPct(c.yoyRate) + '</td></tr>').join('') : '<tr><td colspan="2" class="py-4 text-slate-500 text-center">暂无渠道数据</td></tr>';
-            return '<div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6"><h4 class="font-bold text-slate-800 mb-2">' + b + '</h4><table class="w-full text-left mb-4"><thead><tr class="text-slate-500 text-sm"><th class="py-2 px-4">渠道</th><th class="py-2 px-4 text-right">销售额同比</th></tr></thead><tbody>' + rows + '</tbody></table><div class="p-3 bg-slate-50 rounded-lg text-sm text-slate-700">' + insight + '</div></div>';
+            const chartId = 'channelChart_' + b;
+            return '<div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6"><h4 class="font-bold text-slate-800 mb-1">' + b + '</h4><p class="text-xs text-slate-500 mb-3">' + periodText + (yoyPeriodLabel ? '（同比 ' + yoyPeriodLabel + '）' : '') + '</p><div id="' + chartId + '" class="w-full h-56 mb-4"></div><div class="p-3 bg-slate-50 rounded-lg text-sm text-slate-700">' + insight + '</div></div>';
         }).join('');
+        brands.forEach(function(b) {
+            const channels = (channelByBrand && channelByBrand[b]) || [];
+            const chartEl = document.getElementById('channelChart_' + b);
+            if (!chartEl || !channels.length) return;
+            const sorted = channels.slice().sort(function(a, b) { return (a.yoyRate || 0) - (b.yoyRate || 0); });
+            const names = sorted.map(function(c) { return c.channel; });
+            const values = sorted.map(function(c) { return { value: c.yoyRate, name: c.channel, itemStyle: { color: brandColors[b] || '#64748b' } }; });
+            const chart = echarts.init(chartEl);
+            if (!window._channelCharts) window._channelCharts = {};
+            window._channelCharts[b] = chart;
+            chart.setOption({
+                tooltip: { trigger: 'axis', formatter: function(params) { var p = params[0]; return p.name + ': ' + fmtPctChart(p.value); } },
+                grid: { left: '3%', right: '12%', bottom: '3%', top: '5%', containLabel: true },
+                xAxis: { type: 'value', axisLabel: { formatter: function(v) { return Number(v).toFixed(2) + '%'; } }, splitLine: { lineStyle: { type: 'dashed' } } },
+                yAxis: { type: 'category', data: names.reverse(), axisLabel: { fontWeight: 'bold' } },
+                series: [{ type: 'bar', data: values.reverse(), label: { show: true, position: 'right', formatter: function(p) { return fmtPctChart(p.value); }, fontWeight: 'bold' }, barWidth: '50%', itemStyle: { borderRadius: [0, 4, 4, 0] } }]
+            });
+        });
     }
 
     function renderAdvantage(advantageDisadvantage) {
@@ -309,16 +352,16 @@
         grid.innerHTML = suggestions.map(s => '<div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6 border-t-4 ' + (colorMap[s.color] || '') + ' hover:shadow-md transition-shadow"><div class="text-3xl text-' + s.color + '-500 mb-4"><i class="fa-solid fa-' + s.icon + '"></i></div><h3 class="text-xl font-bold text-slate-800 mb-3">' + s.title + '</h3><p class="text-slate-600 text-sm leading-relaxed">' + s.text + '</p></div>').join('');
     }
 
-    function setDataDate(dateStr) {
-        const el = document.getElementById('dataDate');
-        if (el) el.innerHTML = '<i class="fa-regular fa-clock mr-1"></i> 数据截至: ' + (dateStr || '--');
+    function setDataSource(fileName) {
+        const el = document.getElementById('dataSource');
+        if (el) el.innerHTML = '<i class="fa-solid fa-file-excel mr-1"></i> 数据源: ' + (fileName ? fileName : '--');
     }
 
     function showEmpty(message) {
         document.getElementById('emptyState').classList.remove('hidden');
         document.getElementById('emptyStateMessage').textContent = message || '';
         document.getElementById('reportContent').style.display = 'none';
-        setDataDate(null);
+        setDataSource(null);
     }
 
     function showReport() {
@@ -326,11 +369,11 @@
         document.getElementById('reportContent').style.display = 'block';
     }
 
-    let achieveChart, yoyChart;
+    let achieveChart, yoyChart, marginChart;
 
     function applyReport(data) {
         showReport();
-        setDataDate(data.dataDate);
+        setDataSource(data.dataSourceFile || null);
         const groupRow = data.tableRows && data.tableRows.find(r => r.name === '集团整体');
         renderTable(data.tableRows || [], groupRow);
         renderMarginCards(data.marginCards);
@@ -343,23 +386,34 @@
         const yoyData = (data.tableRows || []).map(r => ({ name: r.name, value: r.yoyRate })).filter(d => d.value != null);
         yoyChart = renderBarChart('yoyChart', 'yoyRate', '同比', yoyData);
         document.getElementById('yoySubtitle').textContent = data.insights && data.insights.yoyText ? data.insights.yoyText : '各品牌销售额同比对比如上。';
+        var yoyPl = data.yoyPeriodLabel || null;
+        var yoyPeriodEl = document.getElementById('yoyPeriodLabel');
+        if (yoyPeriodEl) { yoyPeriodEl.textContent = yoyPl ? '同比口径：' + yoyPl : ''; yoyPeriodEl.classList.toggle('hidden', !yoyPl); }
         document.getElementById('yoyInsight').innerHTML = '<i class="fa-solid fa-lightbulb mr-1"></i> <strong>洞察：</strong> ' + (data.insights && data.insights.yoyText ? data.insights.yoyText : '请结合图表与表格查看。');
 
+        const marginData = (data.tableRows || []).map(r => ({ name: r.name, value: r.marginRate })).filter(d => d.value != null);
+        marginChart = renderBarChart('marginChart', 'marginRate', '毛利率', marginData);
+
+        var tableYoyEl = document.getElementById('tableYoyPeriodLabel');
+        if (tableYoyEl) { tableYoyEl.textContent = yoyPl ? '同比口径：' + yoyPl : ''; tableYoyEl.classList.toggle('hidden', !yoyPl); }
+        var marginYoyPlEl = document.getElementById('marginYoyPeriodLabel');
+        if (marginYoyPlEl) { marginYoyPlEl.textContent = yoyPl ? '同比口径：' + yoyPl : ''; marginYoyPlEl.classList.toggle('hidden', !yoyPl); }
+
         renderMarginYoy(data.marginYoy, data.marginCards);
-        renderChannelSection(data.channelByBrand, data.channelInsights);
+        renderChannelSection(data.channelByBrand, data.channelInsights, data.periodLabel || null, data.yoyPeriodLabel || null);
         renderAdvantage(data.advantageDisadvantage);
         renderSuggestions(data.suggestions);
 
         setTimeout(function() {
             if (achieveChart) achieveChart.resize();
             if (yoyChart) yoyChart.resize();
+            if (marginChart) marginChart.resize();
             if (window._marginYoyChart) window._marginYoyChart.resize();
+            if (window._channelCharts) Object.values(window._channelCharts).forEach(function(c) { if (c) c.resize(); });
         }, 100);
     }
 
     async function loadReport() {
-        const btn = document.getElementById('btnRefresh');
-        if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 加载中...'; }
         try {
             const res = await fetch('/api/latest-report');
             const data = await res.json();
@@ -370,20 +424,103 @@
             applyReport(data);
         } catch (e) {
             showEmpty('无法连接本地服务，请确认已运行 npm start 并访问 http://localhost:3000/index.html');
-        } finally {
-            if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-arrows-rotate"></i> 刷新数据'; }
         }
     }
 
-    document.getElementById('btnRefresh').addEventListener('click', loadReport);
-    document.getElementById('btnAsk').addEventListener('click', function() {
-        document.getElementById('askAnswer').textContent = '智能问答需后端配置 AI 接口（如 /api/ask）后生效。当前为占位。';
-    });
+    function viewReport(reportId) {
+        if (!reportId) return;
+        fetch('/api/report/' + encodeURIComponent(reportId)).then(function(r) { return r.json(); }).then(function(data) {
+            if (data.error) return;
+            applyReport(data);
+            closeDataFilesModal();
+        });
+    }
+
+    async function doGenerateReport(filename) {
+        try {
+            const res = await fetch('/api/generate-report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(filename ? { filename: filename } : {}) });
+            const json = await res.json();
+            if (json.ok && json.data) {
+                applyReport(json.data);
+                if (typeof refreshDataFilesList === 'function') refreshDataFilesList();
+            } else {
+                showEmpty(json.message || '生成失败');
+            }
+        } catch (e) {
+            showEmpty('无法连接服务，请确认已运行 npm start');
+        }
+    }
+
+    function refreshDataFilesList() {
+        fetch('/api/data-files').then(function(r) { return r.json(); }).then(function(json) {
+            const list = document.getElementById('dataFilesList');
+            if (!list) return;
+            if (!json.items || !json.items.length) {
+                list.innerHTML = '<p class="text-slate-500 text-sm">暂无原始数据文件，请将 Excel 放入 Data 目录。</p>';
+                return;
+            }
+            list.innerHTML = json.items.map(function(item) {
+                var timeStr = item.reportCreatedAt ? new Date(item.reportCreatedAt).toLocaleString('zh-CN') : '—';
+                var reportId = item.reportId || '';
+                var hasReport = !!reportId;
+                var rowClass = hasReport ? 'data-file-row cursor-pointer hover:bg-slate-50' : 'data-file-row';
+                return '<div class="border border-slate-200 rounded-lg p-3 flex flex-col gap-2 ' + rowClass + '" data-report-id="' + (reportId || '').replace(/"/g, '&quot;') + '">' +
+                    '<div class="flex items-center justify-between gap-2">' +
+                    '<div class="font-medium text-slate-800 truncate flex-1 min-w-0" title="' + (item.name || '').replace(/"/g, '&quot;') + '">' + (item.name || '') + '</div>' +
+                    (hasReport ? '<button type="button" class="view-report shrink-0 px-3 py-1 rounded-lg bg-belle-600 text-white text-sm hover:bg-belle-700" data-report-id="' + reportId.replace(/"/g, '&quot;') + '">查看</button>' : '') +
+                    '</div>' +
+                    '<div class="text-xs text-slate-500">生成报表时间：' + timeStr + '</div>' +
+                    '<div class="flex gap-2">' +
+                    '<button type="button" class="flex-1 generate-report-file px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-sm hover:bg-emerald-700" data-filename="' + (item.name || '').replace(/"/g, '&quot;') + '">生成报表</button>' +
+                    '<button type="button" class="delete-data-file px-3 py-1.5 rounded-lg text-red-600 border border-red-200 hover:bg-red-50 text-sm" data-filename="' + (item.name || '').replace(/"/g, '&quot;') + '">删除</button>' +
+                    '</div></div>';
+            }).join('');
+            list.querySelectorAll('.data-file-row').forEach(function(row) {
+                var rid = row.getAttribute('data-report-id');
+                if (!rid) return;
+                row.addEventListener('click', function(e) {
+                    if (e.target.closest('button')) return;
+                    viewReport(rid);
+                });
+            });
+            list.querySelectorAll('button.view-report').forEach(function(b) {
+                b.addEventListener('click', function(e) { e.stopPropagation(); viewReport(b.getAttribute('data-report-id')); });
+            });
+            list.querySelectorAll('button.generate-report-file').forEach(function(b) {
+                b.addEventListener('click', function(e) { e.stopPropagation();
+                    var fn = b.getAttribute('data-filename');
+                    if (fn) doGenerateReport(fn);
+                });
+            });
+            list.querySelectorAll('button.delete-data-file').forEach(function(b) {
+                b.addEventListener('click', function(e) { e.stopPropagation();
+                    var fn = b.getAttribute('data-filename');
+                    if (!fn || !confirm('确定删除该原始数据文件？将同时删除其对应的报表。')) return;
+                    fetch('/api/data-file/' + encodeURIComponent(fn), { method: 'DELETE' }).then(function(r) { return r.json(); }).then(function(res) {
+                        if (res.ok) { refreshDataFilesList(); loadReport(); }
+                    });
+                });
+            });
+        });
+    }
+
+    function openDataFilesModal() {
+        document.getElementById('dataFilesModal').classList.remove('hidden');
+        refreshDataFilesList();
+    }
+    function closeDataFilesModal() { document.getElementById('dataFilesModal').classList.add('hidden'); }
+    document.getElementById('btnDataFiles').addEventListener('click', openDataFilesModal);
+    document.getElementById('dataFilesModalClose').addEventListener('click', closeDataFilesModal);
+    document.getElementById('dataFilesModalBackdrop').addEventListener('click', closeDataFilesModal);
+    document.getElementById('btnRefreshDataFiles').addEventListener('click', function() { refreshDataFilesList(); loadReport(); });
+
 
     window.addEventListener('resize', function() {
         if (achieveChart) achieveChart.resize();
         if (yoyChart) yoyChart.resize();
+        if (marginChart) marginChart.resize();
         if (window._marginYoyChart) window._marginYoyChart.resize();
+        if (window._channelCharts) Object.values(window._channelCharts).forEach(function(c) { if (c) c.resize(); });
     });
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadReport);
